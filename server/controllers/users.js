@@ -4,6 +4,7 @@
 import { readId } from '../middleware/validate.js';
 import { findProfile, findUserByHandle, toPublicProfile } from '../models/users.js';
 import { listPosts } from '../models/posts.js';
+import { createNotification, deleteNotification } from '../models/notifications.js';
 import {
   countFollowers,
   follow,
@@ -50,6 +51,7 @@ export async function followUser(req, res) {
     return res.status(400).json({ error: "You can't follow yourself." });
   }
   await follow(req.user.id, user.id);
+  await createNotification({ userId: user.id, actorId: req.user.id, type: 'FOLLOW' });
   res.json({ followerCount: await countFollowers(user.id), followedByMe: true });
 }
 
@@ -59,6 +61,7 @@ export async function unfollowUser(req, res) {
     return res.status(404).json(USER_NOT_FOUND);
   }
   await unfollow(req.user.id, user.id);
+  await deleteNotification({ userId: user.id, actorId: req.user.id, type: 'FOLLOW' });
   res.json({ followerCount: await countFollowers(user.id), followedByMe: false });
 }
 

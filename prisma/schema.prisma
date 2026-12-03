@@ -31,6 +31,12 @@ enum TokenPurpose {
   RESET
 }
 
+enum NotificationType {
+  LIKE
+  COMMENT
+  FOLLOW
+}
+
 model User {
   id              Int       @id @default(autoincrement())
   email           String    @unique // always saved in lowercase
@@ -52,6 +58,8 @@ model User {
   // Two lists from the same Follow table, so each needs a name saying which side this user is on.
   followers Follow[] @relation("followers") // rows where someone follows this user
   following Follow[] @relation("following") // rows where this user follows someone
+  notifications Notification[] @relation("recipient")
+  actedNotifications Notification[] @relation("actor")
 }
 
 // One row per "follower follows following". Like the Like table, the pair is the id.
@@ -89,6 +97,7 @@ model Post {
 
   comments Comment[]
   likes    Like[]
+  notifications Notification[]
 
   @@index([createdAt]) // for finding posts by date
 }
@@ -113,6 +122,22 @@ model Like {
   createdAt DateTime @default(now())
 
   @@id([userId, postId]) // one like per person per post
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  user      User             @relation("recipient", fields: [userId], references: [id], onDelete: Cascade)
+  actorId   Int
+  actor     User             @relation("actor", fields: [actorId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  postId    Int?
+  post      Post?            @relation(fields: [postId], references: [id], onDelete: Cascade)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
 }
 
 // Login sessions, in the shape our session library (@quixo3/prisma-session-store) expects.

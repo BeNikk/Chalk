@@ -1,6 +1,6 @@
 // Knows who is logged in, and updates the header links to match.
 
-import { getMe, logOut } from './api.js';
+import { getMe, getMyNotifications, logOut } from './api.js';
 import { menuLink, setUpPhoneMenu } from './menu.js';
 
 function link(href, text, className = 'nav-link') {
@@ -52,6 +52,37 @@ function phoneMenuItems(user) {
   return items;
 }
 
+async function setUpBell(nav) {
+  const bell = document.createElement('a');
+  bell.href = '/notifications.html';
+  bell.className = 'bell-link';
+  bell.setAttribute('aria-label', 'Notifications');
+
+  const icon = document.createElement('span');
+  icon.className = 'icon icon--bell';
+  icon.setAttribute('aria-hidden', 'true');
+  bell.append(icon);
+
+  const cta = nav.querySelector('.button--primary');
+  if (cta) {
+    cta.before(bell);
+  } else {
+    nav.append(bell);
+  }
+
+  try {
+    const { unreadCount } = await getMyNotifications();
+    if (unreadCount > 0) {
+      const badge = document.createElement('span');
+      badge.className = 'bell-badge';
+      badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+      bell.append(badge);
+    }
+  } catch {
+    // Ignore unread count fetch errors in header.
+  }
+}
+
 // Call this on every page. Returns the logged-in user, or null.
 export async function loadSession() {
   const user = await getMe();
@@ -61,6 +92,7 @@ export async function loadSession() {
   }
   if (nav) {
     setUpPhoneMenu(nav.closest('.site-header'), phoneMenuItems(user));
+    if (user) setUpBell(nav);
   }
   return user;
 }

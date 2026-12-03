@@ -1,6 +1,8 @@
 // The logged-in user's own account: reading it, changing the bio and theme, and the profile photo.
 
 import { toMyAccount, updateAvatar, updateProfile } from '../models/users.js';
+import { countUnreadNotifications, listNotifications, markNotificationsRead } from '../models/notifications.js';
+import { readId } from '../middleware/validate.js';
 import { deletePhoto, savePhoto } from '../services/photos.js';
 
 export function getMe(req, res) {
@@ -40,4 +42,18 @@ async function deleteOldPhoto(photoId) {
   } catch (error) {
     console.error('Could not delete old photo:', error);
   }
+}
+
+export async function getMyNotifications(req, res) {
+  const before = readId(req.query.before) ?? undefined;
+  const [notifications, unreadCount] = await Promise.all([
+    listNotifications({ userId: req.user.id, before }),
+    countUnreadNotifications(req.user.id),
+  ]);
+  res.json({ notifications, unreadCount });
+}
+
+export async function readMyNotifications(req, res) {
+  await markNotificationsRead(req.user.id);
+  res.json({ unreadCount: 0 });
 }
