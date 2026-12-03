@@ -52,15 +52,67 @@ function phoneMenuItems(user) {
   return items;
 }
 
+const THEME_STORAGE_KEY = 'chalk-theme';
+
+function isDarkMode(darkMedia) {
+  const explicit = document.documentElement.dataset.theme;
+  if (explicit === 'dark') return true;
+  if (explicit === 'light') return false;
+  return darkMedia.matches;
+}
+
+function createThemeToggle() {
+  const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'theme-toggle';
+
+  const icon = document.createElement('span');
+  icon.className = 'icon';
+  icon.setAttribute('aria-hidden', 'true');
+  button.append(icon);
+
+  function sync() {
+    const dark = isDarkMode(darkMedia);
+    // Show the sun when dark (click to switch to light) and the moon when light.
+    icon.className = `icon ${dark ? 'icon--sun' : 'icon--moon'}`;
+    const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    button.setAttribute('aria-label', label);
+    button.setAttribute('title', label);
+  }
+
+  button.addEventListener('click', () => {
+    const next = isDarkMode(darkMedia) ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage failures in restricted contexts.
+    }
+    sync();
+  });
+
+  darkMedia.addEventListener('change', sync);
+  sync();
+  return button;
+}
+
 // Call this on every page. Returns the logged-in user, or null.
 export async function loadSession() {
-  const user = await getMe();
   const nav = document.querySelector('.site-nav');
+  const themeToggle = nav ? createThemeToggle() : null;
+  if (themeToggle) {
+    nav.append(themeToggle);
+  }
+  const user = await getMe();
   if (user && nav) {
     showLoggedInNav(nav, user);
   }
   if (nav) {
     setUpPhoneMenu(nav.closest('.site-header'), phoneMenuItems(user));
+    if (user && themeToggle) {
+      nav.append(themeToggle);
+    }
   }
   return user;
 }

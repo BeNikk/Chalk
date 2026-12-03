@@ -8,6 +8,7 @@ function toPublicComment(comment) {
   return {
     id: comment.id,
     postId: comment.postId,
+    parentId: comment.parentId,
     body: comment.body,
     createdAt: comment.createdAt,
     author: comment.author,
@@ -24,12 +25,17 @@ export async function listComments(postId) {
   return comments.map(toPublicComment);
 }
 
-export async function createComment({ postId, authorId, body }) {
+export async function createComment({ postId, authorId, body, parentId = null }) {
   const comment = await prisma.comment.create({
-    data: { postId, authorId, body },
+    data: { postId, authorId, body, parentId },
     include: withAuthor,
   });
   return toPublicComment(comment);
+}
+
+// Enough to check that a reply's parent belongs to the same post and isn't itself a reply.
+export function findCommentParentInfo(id) {
+  return prisma.comment.findUnique({ where: { id }, select: { postId: true, parentId: true } });
 }
 
 // Just the author's id: enough to check who may delete the comment.

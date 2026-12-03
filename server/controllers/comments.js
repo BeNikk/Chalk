@@ -2,7 +2,13 @@
 
 import { readId } from '../middleware/validate.js';
 import { postExists } from '../models/posts.js';
-import { createComment, deleteComment, findCommentAuthorId, listComments } from '../models/comments.js';
+import {
+  createComment,
+  deleteComment,
+  findCommentAuthorId,
+  findCommentParentInfo,
+  listComments,
+} from '../models/comments.js';
 import { canModerate } from '../models/users.js';
 
 const POST_NOT_FOUND = { error: 'That post does not exist (or was deleted).' };
@@ -27,7 +33,19 @@ export async function writeComment(req, res) {
   if (!postId) {
     return res.status(404).json(POST_NOT_FOUND);
   }
-  const comment = await createComment({ postId, authorId: req.user.id, body: req.body.body });
+
+  const parentId = req.body.parentId ?? null;
+  if (parentId !== null) {
+    const parent = await findCommentParentInfo(parentId);
+    if (!parent || parent.postId !== postId) {
+      return res.status(400).json({ error: 'You can only reply to a comment on this post.' });
+    }
+    if (parent.parentId !== null) {
+      return res.status(400).json({ error: 'You cannot reply to a reply.' });
+    }
+  }
+
+  const comment = await createComment({ postId, authorId: req.user.id, body: req.body.body, parentId });
   res.status(201).json({ comment });
 }
 

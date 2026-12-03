@@ -232,6 +232,10 @@
     display: none;
   }
 
+  .site-nav {
+    gap: var(--space-3);
+  }
+
   /* Three people instead of five */
   .hero-crowd .illustration {
     width: 30%;

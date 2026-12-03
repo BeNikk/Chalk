@@ -2,6 +2,10 @@
    New to CSS variables? See docs/help/css-variables.md */
 
 :root {
+  color-scheme: light;
+
+  color-scheme: light;
+
   /* Colors */
   --bg: #fbfaf7;
   --surface: #ffffff;
@@ -26,6 +30,11 @@
   --tint-green: #e2efe3;
   --tint-blue: #ddebf6;
   --tint-yellow: #fbf1cc;
+
+  /* Translucent details and illustration treatment */
+  --tape: rgb(255 255 255 / 0.6);
+  --backdrop: rgb(0 0 0 / 0.3);
+  --illustration-filter: none;
 
   /* Each label has its own tint */
   --label-rant: var(--tint-red);
@@ -61,6 +70,95 @@
   --radius-pill: 999px; /* fully rounded ends, for chips and small buttons */
   --content-width: 1080px;
   --header-height: 64px;
+}
+
+/* Dark mode: follows the device setting unless the header toggle picked light or dark.
+   Kept on :root so profile themes (.profile) always override these variables. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #171614;
+  --surface: #22201d;
+  --text: #f3f1eb;
+  --text-muted: #b0ada5;
+  --border: #3a3732;
+
+  /* Keep button text dark on the bright yellow primary button */
+  --accent: #f5d469;
+  --accent-hover: #ecc544;
+  --accent-text: #191919;
+
+  --danger: #ff857a;
+  --heart: #ff6b70;
+
+  /* Muted dark pastels so chalk-white text stays readable on cards and notes */
+  --tint-red: #3b2422;
+  --tint-purple: #2d273c;
+  --tint-green: #223225;
+  --tint-blue: #202e3c;
+  --tint-yellow: #38301c;
+
+  --tape: rgb(255 255 255 / 0.14);
+  --backdrop: rgb(0 0 0 / 0.6);
+  --illustration-filter: brightness(0.93)
+    drop-shadow(1px 0 0 rgb(243 241 235 / 0.7))
+    drop-shadow(-1px 0 0 rgb(243 241 235 / 0.7))
+    drop-shadow(0 1px 0 rgb(243 241 235 / 0.7))
+    drop-shadow(0 -1px 0 rgb(243 241 235 / 0.7));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #171614;
+    --surface: #22201d;
+    --text: #f3f1eb;
+    --text-muted: #b0ada5;
+    --border: #3a3732;
+
+    --accent: #f5d469;
+    --accent-hover: #ecc544;
+    --accent-text: #191919;
+
+    --danger: #ff857a;
+    --heart: #ff6b70;
+
+    --tint-red: #3b2422;
+    --tint-purple: #2d273c;
+    --tint-green: #223225;
+    --tint-blue: #202e3c;
+    --tint-yellow: #38301c;
+
+    --tape: rgb(255 255 255 / 0.14);
+    --backdrop: rgb(0 0 0 / 0.6);
+    --illustration-filter: brightness(0.93)
+      drop-shadow(1px 0 0 rgb(243 241 235 / 0.7))
+      drop-shadow(-1px 0 0 rgb(243 241 235 / 0.7))
+      drop-shadow(0 1px 0 rgb(243 241 235 / 0.7))
+      drop-shadow(0 -1px 0 rgb(243 241 235 / 0.7));
+  }
+}
+
+:root[data-color-mode="dark"] {
+  color-scheme: dark;
+
+  --bg: #171715;
+  --surface: #242320;
+  --text: #f2efe9;
+  --text-muted: #b2afa7;
+  --border: #44413b;
+
+  --accent-hover: #ffdf7b;
+  --accent-text: #191919;
+  --danger: #ff8a80;
+  --heart: #ff6b73;
+
+  --tint-red: #503336;
+  --tint-purple: #3c3550;
+  --tint-green: #304535;
+  --tint-blue: #2f4050;
+  --tint-yellow: #4a4127;
 }
 
 * {
