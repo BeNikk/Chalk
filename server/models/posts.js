@@ -38,7 +38,11 @@ export async function listPosts({ label, authorId, before, viewerId, followedBy 
       label: label?.toUpperCase(),
       authorId,
       id: before ? { lt: before } : undefined,
-      author: followedBy ? { followers: { some: { followerId: followedBy } } } : undefined,
+      author: {
+        followers: followedBy ? { some: { followerId: followedBy } } : undefined,
+        blocks: viewerId ? { none: { blockedId: viewerId } } : undefined,
+        blockedBy: viewerId ? { none: { blockerId: viewerId } } : undefined,
+      },
     },
     orderBy: { id: 'desc' },
     take: PAGE_SIZE,
@@ -48,7 +52,15 @@ export async function listPosts({ label, authorId, before, viewerId, followedBy 
 }
 
 export async function findPost(id, viewerId) {
-  const post = await prisma.post.findUnique({ where: { id }, include: postDetails(viewerId) });
+  const post = await prisma.post.findFirst({
+    where: {
+      id,
+      author: viewerId
+        ? { blocks: { none: { blockedId: viewerId } }, blockedBy: { none: { blockerId: viewerId } } }
+        : undefined,
+    },
+    include: postDetails(viewerId),
+  });
   return post ? toPublicPost(post) : null;
 }
 

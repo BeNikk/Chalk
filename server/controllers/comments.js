@@ -19,7 +19,7 @@ export async function getComments(req, res) {
   if (!postId) {
     return res.status(404).json(POST_NOT_FOUND);
   }
-  res.json({ comments: await listComments(postId) });
+  res.json({ comments: await listComments(postId, req.user?.id) });
 }
 
 export async function writeComment(req, res) {

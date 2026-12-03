@@ -16,9 +16,14 @@ export function countLikes(postId) {
 }
 
 // The people who liked a post, newest like first. Only public profile fields, never emails.
-export async function listLikers(postId) {
+export async function listLikers(postId, viewerId) {
   const likes = await prisma.like.findMany({
-    where: { postId },
+    where: {
+      postId,
+      user: viewerId
+        ? { blocks: { none: { blockedId: viewerId } }, blockedBy: { none: { blockerId: viewerId } } }
+        : undefined,
+    },
     orderBy: [{ createdAt: 'desc' }, { userId: 'desc' }],
     take: 100,
     select: { user: { select: { handle: true, avatarUrl: true } } },

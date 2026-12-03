@@ -2,8 +2,10 @@
 
 import {
   addModerator,
+  getBlockedUsers,
   getModerators,
   removeAvatar,
+  unblockUser,
   removeModerator,
   updateMe,
   uploadAvatar,
@@ -16,6 +18,7 @@ import { THEMES } from '../themes.js';
 const photoForm = document.querySelector('#photo-form');
 const profileForm = document.querySelector('#profile-form');
 const moderatorForm = document.querySelector('#moderator-form');
+const blockedSection = document.querySelector('#blocked-people');
 
 // ---------- Photo ----------
 
@@ -127,6 +130,44 @@ function setUpModerators() {
   showModerators();
 }
 
+// ---------- Blocked people ----------
+
+async function showBlockedPeople() {
+  const list = document.querySelector('#blocked-list');
+  try {
+    const { people } = await getBlockedUsers();
+    if (people.length === 0) {
+      list.replaceChildren(el('li', 'field-hint', 'You are not blocking anyone.'));
+      return;
+    }
+    list.replaceChildren(
+      ...people.map((person) => {
+        const item = el('li', 'moderator');
+        const unblock = el('button', 'action-button', 'Unblock');
+        unblock.addEventListener('click', async () => {
+          unblock.disabled = true;
+          try {
+            await unblockUser(person.handle);
+            await showBlockedPeople();
+          } catch (error) {
+            showMessage(blockedSection, error.message);
+            unblock.disabled = false;
+          }
+        });
+        item.append(renderAvatar(person), `@${person.handle}`, unblock);
+        return item;
+      }),
+    );
+  } catch (error) {
+    showMessage(blockedSection, error.message);
+  }
+}
+
+function setUpBlockedPeople() {
+  blockedSection.hidden = false;
+  showBlockedPeople();
+}
+
 // ---------- Start ----------
 
 const user = await loadSession();
@@ -136,6 +177,7 @@ if (!user) {
   document.querySelector('#settings').hidden = false;
   setUpPhoto(user);
   setUpProfile(user);
+  setUpBlockedPeople();
   if (user.role === 'ADMIN') {
     setUpModerators();
   }

@@ -148,6 +148,18 @@ export function getFollowing(handle) {
   return request('GET', `/users/${encodeURIComponent(handle)}/following`);
 }
 
+export function blockUser(handle) {
+  return request('PUT', `/users/${encodeURIComponent(handle)}/block`);
+}
+
+export function unblockUser(handle) {
+  return request('DELETE', `/users/${encodeURIComponent(handle)}/block`);
+}
+
+export function getBlockedUsers() {
+  return request('GET', '/me/blocked');
+}
+
 export function updateMe({ bio, theme }) {
   return request('PATCH', '/me', { bio, theme });
 }

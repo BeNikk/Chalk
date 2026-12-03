@@ -1,6 +1,6 @@
 // profile.html?handle=inkyfox: someone's photo, bio and posts, dressed in their chosen theme.
 
-import { followUser, getFollowers, getFollowing, getProfile, getUserPosts, unfollowUser } from '../api.js';
+import { blockUser, followUser, getFollowers, getFollowing, getProfile, getUserPosts, unfollowUser } from '../api.js';
 import { getUrlParam } from '../forms.js';
 import { el, joinedDate, renderAvatar, renderEmptyState, renderPostCard } from '../render.js';
 import { openPeopleList } from '../people.js';
@@ -32,10 +32,28 @@ function renderHeader(profile, user) {
     edit.href = 'settings.html';
     details.append(edit);
   } else {
-    details.append(renderFollowButton(profile, user));
+    details.append(renderFollowButton(profile, user), renderBlockButton(profile, user));
   }
 
   header.replaceChildren(renderAvatar(profile, 'large'), details);
+}
+
+function renderBlockButton(profile, user) {
+  const button = el('button', 'button button--small', 'Block');
+  button.type = 'button';
+  button.addEventListener('click', async () => {
+    if (!user) return goToLogin();
+    if (!window.confirm(`Block @${profile.handle}? You will no longer see each other's posts or comments.`)) return;
+    button.disabled = true;
+    try {
+      await blockUser(profile.handle);
+      window.location.href = 'settings.html';
+    } catch (error) {
+      alert(error.message);
+      button.disabled = false;
+    }
+  });
+  return button;
 }
 
 // "12 followers · 3 following". Each number opens the list of people.

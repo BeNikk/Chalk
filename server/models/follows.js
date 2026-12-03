@@ -2,6 +2,15 @@
 
 import prisma from '../db.js';
 
+function visibleTo(viewerId) {
+  return viewerId
+    ? {
+        blocks: { none: { blockedId: viewerId } },
+        blockedBy: { none: { blockerId: viewerId } },
+      }
+    : undefined;
+}
+
 // skipDuplicates: following twice is harmless, like liking twice.
 export function follow(followerId, followingId) {
   return prisma.follow.createMany({ data: [{ followerId, followingId }], skipDuplicates: true });
@@ -24,9 +33,9 @@ const PERSON = { select: { handle: true, avatarUrl: true } };
 const NEWEST_FIRST = [{ createdAt: 'desc' }, { followerId: 'desc' }, { followingId: 'desc' }];
 
 // Newest first, up to 100. Only public profile fields, never emails.
-export async function listFollowers(userId) {
+export async function listFollowers(userId, viewerId) {
   const rows = await prisma.follow.findMany({
-    where: { followingId: userId },
+    where: { followingId: userId, follower: visibleTo(viewerId) },
     orderBy: NEWEST_FIRST,
     take: 100,
     select: { follower: PERSON },
@@ -34,9 +43,9 @@ export async function listFollowers(userId) {
   return rows.map((row) => row.follower);
 }
 
-export async function listFollowing(userId) {
+export async function listFollowing(userId, viewerId) {
   const rows = await prisma.follow.findMany({
-    where: { followerId: userId },
+    where: { followerId: userId, following: visibleTo(viewerId) },
     orderBy: NEWEST_FIRST,
     take: 100,
     select: { following: PERSON },

@@ -4,6 +4,7 @@
 import { readId } from '../middleware/validate.js';
 import { findProfile, findUserByHandle, toPublicProfile } from '../models/users.js';
 import { listPosts } from '../models/posts.js';
+import { blockUser, isBlockedEither, unblockUser } from '../models/blocks.js';
 import {
   countFollowers,
   follow,
@@ -24,6 +25,9 @@ export async function getProfile(req, res) {
   if (!user) {
     return res.status(404).json(USER_NOT_FOUND);
   }
+  if (req.user && (await isBlockedEither(req.user.id, user.id))) {
+    return res.status(404).json(USER_NOT_FOUND);
+  }
   const followedByMe = req.user ? await isFollowing(req.user.id, user.id) : false;
   res.json({ user: { ...toPublicProfile(user), followedByMe } });
 }
@@ -32,6 +36,9 @@ export async function getProfile(req, res) {
 export async function getUserPosts(req, res) {
   const user = await findByHandleInAddress(req);
   if (!user) {
+    return res.status(404).json(USER_NOT_FOUND);
+  }
+  if (req.user && (await isBlockedEither(req.user.id, user.id))) {
     return res.status(404).json(USER_NOT_FOUND);
   }
 
@@ -48,6 +55,9 @@ export async function followUser(req, res) {
   }
   if (user.id === req.user.id) {
     return res.status(400).json({ error: "You can't follow yourself." });
+  }
+  if (await isBlockedEither(req.user.id, user.id)) {
+    return res.status(403).json({ error: 'You cannot follow someone you have blocked.' });
   }
   await follow(req.user.id, user.id);
   res.json({ followerCount: await countFollowers(user.id), followedByMe: true });
@@ -67,7 +77,7 @@ export async function getFollowers(req, res) {
   if (!user) {
     return res.status(404).json(USER_NOT_FOUND);
   }
-  res.json({ people: await listFollowers(user.id) });
+  res.json({ people: await listFollowers(user.id, req.user?.id) });
 }
 
 export async function getFollowing(req, res) {
@@ -75,5 +85,26 @@ export async function getFollowing(req, res) {
   if (!user) {
     return res.status(404).json(USER_NOT_FOUND);
   }
-  res.json({ people: await listFollowing(user.id) });
+  res.json({ people: await listFollowing(user.id, req.user?.id) });
+}
+
+export async function block(req, res) {
+  const user = await findByHandleInAddress(req);
+  if (!user) {
+    return res.status(404).json(USER_NOT_FOUND);
+  }
+  if (user.id === req.user.id) {
+    return res.status(400).json({ error: "You can't block yourself." });
+  }
+  await blockUser(req.user.id, user.id);
+  res.json({ blocked: true });
+}
+
+export async function unblock(req, res) {
+  const user = await findByHandleInAddress(req);
+  if (!user) {
+    return res.status(404).json(USER_NOT_FOUND);
+  }
+  await unblockUser(req.user.id, user.id);
+  res.json({ blocked: false });
 }
