@@ -1,7 +1,7 @@
 // login.html: log in, then go to the page you came from (or the feed).
 
 import { logIn, resendVerification } from '../api.js';
-import { getUrlParam, onSubmit, showMessage } from '../forms.js';
+import { getUrlParam, initPasswordToggles, onSubmit, showMessage } from '../forms.js';
 import { loadSession } from '../session.js';
 
 const form = document.querySelector('#login-form');
@@ -43,3 +43,4 @@ onSubmit(form, async (values) => {
 });
 
 loadSession();
+initPasswordToggles();
