@@ -60,6 +60,20 @@ export async function createPost({ authorId, label, title, body }) {
   return toPublicPost(post);
 }
 
+export async function updatePost({ id, authorId, label, title, body }) {
+  const post = await prisma.post.update({
+    where: { id, authorId },
+    data: {
+      label: label.toUpperCase(),
+      title,
+      body,
+    },
+    include: postDetails(authorId),
+  });
+
+  return toPublicPost(post);
+}
+
 export async function postExists(id) {
   const count = await prisma.post.count({ where: { id } });
   return count > 0;
