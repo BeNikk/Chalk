@@ -24,6 +24,12 @@ function renderDeleteButton(post) {
   return button;
 }
 
+function renderEditButton(post) {
+  const button = el('a', 'action-button', 'Edit');
+  button.href = `write.html?edit=${post.id}`;
+  return button;
+}
+
 async function showPost(user) {
   const id = getUrlParam('id');
   if (!id) {
