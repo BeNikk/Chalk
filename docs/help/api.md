@@ -29,7 +29,7 @@ The website is just one **client** of Chalk's API. Anything that can send HTTP r
 | `403` | You're logged in, but not allowed to do that |
 | `404` | Not found (also for ids that aren't numbers, or posts that were deleted) |
 | `409` | Already taken (email, handle) |
-| `429` | Too many tries, wait a bit |
+| `429` | Too many tries, wait a bit (see [Rate limits](#rate-limits)) |
 | `500` | Something broke on the server |
 
 ## Accounts
@@ -109,6 +109,18 @@ The website is just one **client** of Chalk's API. Anything that can send HTTP r
 | DELETE | `/api/comments/:id` | author, moderator, admin | deletes a comment → `{ "message": "Comment deleted." }` |
 
 A comment looks like `{ "id", "postId", "body", "createdAt", "author": { "handle", "avatarUrl" } }`. If the post doesn't exist (or was deleted), both comment routes answer `404`.
+
+## Rate limits
+
+To stop password guessing and spam, some addresses limit how many requests can come from the same IP address in a 15-minute window. If you go over, the API answers with `429` and an `{ "error": "…" }` message.
+
+| What | Addresses | Limit | Window |
+|---|---|---|---|
+| Accounts | `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/resend-verification`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` | 20 tries | 15 minutes |
+| Writing | `POST /api/posts`, `POST /api/posts/:id/comments` | 30 tries | 15 minutes |
+| Liking & following | `PUT` / `DELETE /api/posts/:id/like`, `PUT` / `DELETE /api/users/:handle/follow` | 200 tries | 15 minutes |
+
+Every response from a limited address includes the `RateLimit` and `RateLimit-Policy` headers (with remaining tries `r` and seconds until reset `t`), plus `Retry-After` on `429` responses. Each row shares one counter per IP address (raised to 1000 when `NODE_ENV=test`).
 
 ## Learn more
 
