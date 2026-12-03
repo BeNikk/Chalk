@@ -54,7 +54,20 @@
             </div>
             <div class="field">
               <label for="password">Password</label>
-              <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" />
+              <div class="password-input">
+                <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" />
+                <button class="password-toggle" type="button" data-toggle-password="password" aria-label="Show password" aria-pressed="false">
+                  <svg class="password-toggle__icon password-toggle__icon--show" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="password-toggle__icon password-toggle__icon--hide" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="m3 3 18 18" />
+                  </svg>
+                </button>
+              </div>
               <p class="field-hint">At least 8 characters.</p>
               <p class="field-error" data-error-for="password"></p>
             </div>

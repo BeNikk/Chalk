@@ -1,7 +1,7 @@
 // reset.html: choose a new password, using the token from the emailed link.
 
 import { resetPassword } from '../api.js';
-import { getUrlParam, onSubmit } from '../forms.js';
+import { getUrlParam, initPasswordToggles, onSubmit } from '../forms.js';
 import { loadSession } from '../session.js';
 
 const form = document.querySelector('#reset-form');
@@ -20,3 +20,4 @@ onSubmit(form, async ({ password }) => {
 });
 
 loadSession();
+initPasswordToggles();

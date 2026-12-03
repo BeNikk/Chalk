@@ -49,3 +49,24 @@ export function onSubmit(form, handleValues) {
 export function getUrlParam(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
+
+export function initPasswordToggles(root = document) {
+  for (const button of root.querySelectorAll('[data-toggle-password]')) {
+    const targetId = button.dataset.togglePassword;
+    const input = targetId
+      ? [...root.querySelectorAll('input')].find((candidate) => candidate.id === targetId)
+      : button.closest('.field')?.querySelector('input');
+
+    if (!input) continue;
+
+    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-label', 'Show password');
+
+    button.addEventListener('click', () => {
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(isPassword));
+      button.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+    });
+  }
+}
