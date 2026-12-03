@@ -37,6 +37,21 @@ function showLoggedInNav(nav, user) {
   );
 }
 
+function markCurrentPage(nav) {
+  const page = window.location.pathname.split('/').pop() || 'index.html';
+  nav.querySelectorAll('a[href]').forEach((anchor) => {
+    const target = new URL(anchor.href, window.location.href).pathname.split('/').pop() || 'index.html';
+    if (target === page) anchor.setAttribute('aria-current', 'page');
+    else anchor.removeAttribute('aria-current');
+  });
+
+  const logo = document.querySelector('.site-header .logo');
+  if (logo) {
+    if (page === 'index.html') logo.setAttribute('aria-current', 'page');
+    else logo.removeAttribute('aria-current');
+  }
+}
+
 // Everything the header has on a laptop, for the phone menu.
 function phoneMenuItems(user) {
   const items = [menuLink('/feed.html', 'Feed'), menuLink('/rules.html', 'Rules')];
@@ -61,6 +76,7 @@ export async function loadSession() {
   }
   if (nav) {
     setUpPhoneMenu(nav.closest('.site-header'), phoneMenuItems(user));
+    markCurrentPage(nav);
   }
   return user;
 }
