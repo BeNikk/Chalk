@@ -95,6 +95,27 @@ function renderFollowButton(profile, user) {
   return button;
 }
 
+function renderDeleteButton(post, card) {
+  const button = el('button', 'action-button action-button--danger', 'Delete');
+  button.type = 'button';
+
+  button.addEventListener('click', async () => {
+    if (!confirm("Delete this post? This can't be undone.")) return;
+
+    button.disabled = true;
+
+    try {
+      await deletePost(post.id);
+      card.remove();
+    } catch (error) {
+      alert(error.message);
+      button.disabled = false;
+    }
+  });
+
+  return button;
+}
+
 async function loadPosts(user) {
   loadMoreButton.disabled = true;
   try {
