@@ -798,6 +798,12 @@ fieldset.field legend {
   font-weight: 700;
 }
 
+.avatar--letter[data-tint="red"] { background: var(--tint-red); }
+.avatar--letter[data-tint="purple"] { background: var(--tint-purple); }
+.avatar--letter[data-tint="green"] { background: var(--tint-green); }
+.avatar--letter[data-tint="blue"] { background: var(--tint-blue); }
+.avatar--letter[data-tint="yellow"] { background: var(--tint-yellow); }
+
 /* Settings */
 
 .settings-section h2 {
