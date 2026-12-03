@@ -2,9 +2,14 @@
 
 import { toMyAccount, updateAvatar, updateProfile } from '../models/users.js';
 import { deletePhoto, savePhoto } from '../services/photos.js';
+import { listBlockedUsers } from '../models/blocks.js';
 
 export function getMe(req, res) {
   res.json({ user: toMyAccount(req.user) });
+}
+
+export async function getBlocked(req, res) {
+  res.json({ people: await listBlockedUsers(req.user.id) });
 }
 
 export async function updateMe(req, res) {

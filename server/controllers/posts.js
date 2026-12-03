@@ -98,5 +98,5 @@ export async function getLikers(req, res) {
   if (!id) {
     return res.status(404).json(POST_NOT_FOUND);
   }
-  res.json({ people: await listLikers(id) });
+  res.json({ people: await listLikers(id, req.user?.id) });
 }

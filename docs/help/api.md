@@ -47,6 +47,7 @@ The website is just one **client** of Chalk's API. Anything that can send HTTP r
 | PATCH | `/api/me` | logged in | `{ bio?, theme? }` → changes your bio or theme |
 | PUT | `/api/me/avatar` | logged in | a file in the form field `photo` (JPG/PNG/WebP, max 2 MB) → sets your photo |
 | DELETE | `/api/me/avatar` | logged in | removes your photo |
+| GET | `/api/me/blocked` | logged in | `{ "people": [ { handle, avatarUrl } ] }` — people you have blocked |
 
 ## Profiles
 
@@ -58,6 +59,10 @@ The website is just one **client** of Chalk's API. Anything that can send HTTP r
 | DELETE | `/api/users/:handle/follow` | logged in | unfollows them |
 | GET | `/api/users/:handle/followers` | anyone | `{ "people": [ { handle, avatarUrl } ] }`, newest first, up to 100 |
 | GET | `/api/users/:handle/following` | anyone | who they follow, the same shape |
+| PUT | `/api/users/:handle/block` | logged in | blocks them and removes follows in both directions |
+| DELETE | `/api/users/:handle/block` | logged in | unblocks them |
+
+Blocked users cannot see each other's profiles, posts, comments, likers, followers or following lists. Feed and profile-post queries hide blocked authors. Blocking answers `{ "blocked": true }`; unblocking answers `{ "blocked": false }`.
 
 ## Admin
 

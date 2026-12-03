@@ -24,10 +24,10 @@ router.get('/', loadUserIfSignedIn, getFeed);
 router.post('/', requireSignIn, writeLimiter, validate(createPostSchema), writePost);
 router.get('/:id', loadUserIfSignedIn, getPost);
 router.delete('/:id', requireSignIn, removePost);
-router.get('/:id/likes', getLikers);
+router.get('/:id/likes', loadUserIfSignedIn, getLikers);
 router.put('/:id/like', requireSignIn, likeLimiter, like);
 router.delete('/:id/like', requireSignIn, likeLimiter, unlike);
-router.get('/:id/comments', getComments);
+router.get('/:id/comments', loadUserIfSignedIn, getComments);
 router.post('/:id/comments', requireSignIn, writeLimiter, validate(createCommentSchema), writeComment);
 
 export default router;

@@ -15,9 +15,14 @@ function toPublicComment(comment) {
 }
 
 // Oldest first, so a conversation reads top to bottom.
-export async function listComments(postId) {
+export async function listComments(postId, viewerId) {
   const comments = await prisma.comment.findMany({
-    where: { postId },
+    where: {
+      postId,
+      author: viewerId
+        ? { blocks: { none: { blockedId: viewerId } }, blockedBy: { none: { blockerId: viewerId } } }
+        : undefined,
+    },
     orderBy: { id: 'asc' },
     include: withAuthor,
   });
