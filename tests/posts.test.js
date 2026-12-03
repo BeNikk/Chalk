@@ -58,6 +58,88 @@ test('writing a post needs an account and valid input', async () => {
   await browser.post('/api/posts').send({ label: 'rant', body: '   ' }).expect(400);
 });
 
+
+test('authors can edit their own posts', async () => {
+  const author = await createUser({ handle: 'author' });
+  const post = await createPost(author, { body: 'Original body' });
+  const browser = await logIn(author);
+
+  const res = await browser
+    .patch(`/api/posts/${post.id}`)
+    .send({
+      label: 'poetry',
+      title: 'Updated title',
+      body: 'Updated body',
+    })
+    .expect(200);
+
+  assert.equal(res.body.post.id, post.id);
+  assert.equal(res.body.post.label, 'poetry');
+  assert.equal(res.body.post.title, 'Updated title');
+  assert.equal(res.body.post.body, 'Updated body');
+
+  const saved = await prisma.post.findUnique({ where: { id: post.id } });
+  assert.equal(saved.title, 'Updated title');
+  assert.equal(saved.body, 'Updated body');
+});
+
+test('users cannot edit someone else’s posts', async () => {
+  const author = await createUser({ handle: 'author' });
+  const other = await createUser({ handle: 'other' });
+  const post = await createPost(author, { body: 'Original body' });
+
+  await (await logIn(other))
+    .patch(`/api/posts/${post.id}`)
+    .send({
+      label: 'rant',
+      title: 'Changed title',
+      body: 'Changed body',
+    })
+    .expect(403);
+
+  const saved = await prisma.post.findUnique({ where: { id: post.id } });
+  assert.equal(saved.body, 'Original body');
+});
+
+test('editing a post needs an account and an existing post', async () => {
+  const author = await createUser({ handle: 'author' });
+  const post = await createPost(author);
+
+  await request(app)
+    .patch(`/api/posts/${post.id}`)
+    .send({ label: 'rant', body: 'Updated body' })
+    .expect(401);
+
+  const browser = await logIn(author);
+
+  await browser
+    .patch('/api/posts/999999')
+    .send({ label: 'rant', body: 'Updated body' })
+    .expect(404);
+});
+
+test('editing a post requires valid input', async () => {
+  const author = await createUser();
+  const post = await createPost(author);
+  const browser = await logIn(author);
+
+  await browser
+    .patch(`/api/posts/${post.id}`)
+    .send({ label: 'invalid', body: 'Updated body' })
+    .expect(400);
+
+  await browser
+    .patch(`/api/posts/${post.id}`)
+    .send({ label: 'rant', body: '   ' })
+    .expect(400);
+
+  await browser
+    .patch(`/api/posts/${post.id}`)
+    .send({ label: 'rant', title: 'x'.repeat(121), body: 'Updated body' })
+    .expect(400);
+});
+
+
 test('anyone can open a single post, and missing posts give 404', async () => {
   const post = await createPost(await createUser());
   await request(app).get(`/api/posts/${post.id}`).expect(200);

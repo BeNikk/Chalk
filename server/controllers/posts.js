@@ -9,7 +9,35 @@ import {
   findPostAuthorId,
   listPosts,
   postExists,
+  updatePost,
 } from '../models/posts.js';
+
+export async function editPost(req, res) {
+  const id = readId(req.params.id);
+  const post = id ? await findPostAuthorId(id) : null;
+
+  if (!post) {
+    return res.status(404).json(POST_NOT_FOUND);
+  }
+
+  if (post.authorId !== req.user.id) {
+    return res.status(403).json({
+      error: 'You can only edit your own posts.',
+    });
+  }
+
+  const { label, title, body } = req.body;
+
+  const updatedPost = await updatePost({
+    id,
+    authorId: req.user.id,
+    label,
+    title,
+    body,
+  });
+
+  res.json({ post: updatedPost });
+}
 import { countLikes, likePost, listLikers, unlikePost } from '../models/likes.js';
 import { canModerate } from '../models/users.js';
 

@@ -90,6 +90,10 @@ export function createPost({ label, title, body }) {
   return request('POST', '/posts', { label, title, body });
 }
 
+export function updatePost(id, { label, title, body }) {
+  return request('PATCH', `/posts/${id}`, { label, title, body });
+}
+
 export function deletePost(id) {
   return request('DELETE', `/posts/${id}`);
 }
