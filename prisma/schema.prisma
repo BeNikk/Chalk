@@ -47,6 +47,7 @@ model User {
   posts    Post[]
   comments Comment[]
   likes    Like[]
+  bookmarks Bookmark[]
   tokens   EmailToken[]
 
   // Two lists from the same Follow table, so each needs a name saying which side this user is on.
@@ -89,6 +90,7 @@ model Post {
 
   comments Comment[]
   likes    Like[]
+  bookmarks Bookmark[]
 
   @@index([createdAt]) // for finding posts by date
 }
@@ -113,6 +115,17 @@ model Like {
   createdAt DateTime @default(now())
 
   @@id([userId, postId]) // one like per person per post
+}
+
+model Bookmark {
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId    Int
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, postId]) // one bookmark per person per post
+  @@index([userId, createdAt]) // for listing a user's saved posts newest first
 }
 
 // Login sessions, in the shape our session library (@quixo3/prisma-session-store) expects.

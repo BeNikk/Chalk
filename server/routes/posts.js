@@ -8,11 +8,13 @@ import { validate } from '../middleware/validate.js';
 import { createPostSchema } from '../schemas/posts.js';
 import { createCommentSchema } from '../schemas/comments.js';
 import {
+  bookmark,
   getFeed,
   getLikers,
   getPost,
   like,
   removePost,
+  unbookmark,
   unlike,
   writePost,
 } from '../controllers/posts.js';
@@ -27,6 +29,8 @@ router.delete('/:id', requireSignIn, removePost);
 router.get('/:id/likes', getLikers);
 router.put('/:id/like', requireSignIn, likeLimiter, like);
 router.delete('/:id/like', requireSignIn, likeLimiter, unlike);
+router.put('/:id/bookmark', requireSignIn, likeLimiter, bookmark);
+router.delete('/:id/bookmark', requireSignIn, likeLimiter, unbookmark);
 router.get('/:id/comments', getComments);
 router.post('/:id/comments', requireSignIn, writeLimiter, validate(createCommentSchema), writeComment);
 

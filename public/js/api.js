@@ -106,6 +106,21 @@ export function getLikers(id) {
   return request('GET', `/posts/${id}/likes`);
 }
 
+export function bookmarkPost(id) {
+  return request('PUT', `/posts/${id}/bookmark`);
+}
+
+export function unbookmarkPost(id) {
+  return request('DELETE', `/posts/${id}/bookmark`);
+}
+
+export function getMyBookmarks(before) {
+  const query = new URLSearchParams();
+  if (before) query.set('before', before);
+  const qs = query.toString();
+  return request('GET', qs ? `/me/bookmarks?${qs}` : '/me/bookmarks');
+}
+
 // ---------- Comments ----------
 
 export function getComments(postId) {

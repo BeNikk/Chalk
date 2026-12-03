@@ -11,6 +11,7 @@ function postDetails(viewerId) {
     author: { select: { handle: true, avatarUrl: true } },
     _count: { select: { likes: true, comments: true } },
     likes: viewerId ? { where: { userId: viewerId }, select: { userId: true } } : false,
+    bookmarks: viewerId ? { where: { userId: viewerId }, select: { userId: true } } : false,
   };
 }
 
@@ -27,18 +28,20 @@ function toPublicPost(post) {
     likeCount: post._count.likes,
     commentCount: post._count.comments,
     likedByMe: Boolean(post.likes?.length),
+    bookmarkedByMe: Boolean(post.bookmarks?.length),
   };
 }
 
 // The newest posts first, PAGE_SIZE at a time. `before` is the id of the last post you already have.
 // `followedBy`: only posts by people that user follows.
-export async function listPosts({ label, authorId, before, viewerId, followedBy }) {
+export async function listPosts({ label, authorId, before, viewerId, followedBy, bookmarkedBy }) {
   const posts = await prisma.post.findMany({
     where: {
       label: label?.toUpperCase(),
       authorId,
       id: before ? { lt: before } : undefined,
       author: followedBy ? { followers: { some: { followerId: followedBy } } } : undefined,
+      bookmarks: bookmarkedBy ? { some: { userId: bookmarkedBy } } : undefined,
     },
     orderBy: { id: 'desc' },
     take: PAGE_SIZE,
