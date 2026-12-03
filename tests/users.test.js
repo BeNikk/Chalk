@@ -32,6 +32,24 @@ test('a profile lists that user’s posts', async () => {
   assert.deepEqual(res.body.posts.map((post) => post.body), ['mine']);
 });
 
+test('a profile includes how many posts that user has written', async () => {
+  const fox = await createUser({ handle: 'inkyfox' });
+  const other = await createUser({ handle: 'other' });
+
+  const emptyProfile = await request(app).get('/api/users/inkyfox').expect(200);
+  assert.equal(emptyProfile.body.user.postCount, 0);
+
+  await prisma.post.create({ data: { authorId: fox.id, label: 'POETRY', body: 'first' } });
+  await prisma.post.create({ data: { authorId: fox.id, label: 'RANT', body: 'second' } });
+  await prisma.post.create({ data: { authorId: other.id, label: 'MESS', body: 'other user post' } });
+
+  const foxProfile = await request(app).get('/api/users/inkyfox').expect(200);
+  assert.equal(foxProfile.body.user.postCount, 2);
+
+  const otherProfile = await request(app).get('/api/users/other').expect(200);
+  assert.equal(otherProfile.body.user.postCount, 1);
+});
+
 test('you can change your bio and theme', async () => {
   const browser = await logIn(await createUser());
 

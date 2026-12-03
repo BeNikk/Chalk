@@ -38,9 +38,13 @@ function renderHeader(profile, user) {
   header.replaceChildren(renderAvatar(profile, 'large'), details);
 }
 
-// "12 followers · 3 following". Each number opens the list of people.
+// "12 posts · 4 followers · 3 following". Follower and following counts open the list of people.
 function renderFollowCounts(profile) {
   const row = el('div', 'follow-counts');
+
+  // Plain span (not a button) because the post count does not open a modal list.
+  const posts = el('span');
+  posts.append(el('strong', null, profile.postCount), profile.postCount === 1 ? ' post' : ' posts');
 
   followerCountButton = el('button', 'follow-count');
   followerCountButton.type = 'button';
@@ -56,7 +60,7 @@ function renderFollowCounts(profile) {
     openPeopleList('Following', () => getFollowing(profile.handle), 'Not following anyone yet.'),
   );
 
-  row.append(followerCountButton, following);
+  row.append(posts, followerCountButton, following);
   return row;
 }
 

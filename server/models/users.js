@@ -14,11 +14,11 @@ export function findUserByHandle(handle) {
   return prisma.user.findUnique({ where: { handle } });
 }
 
-// A user with how many followers they have and how many people they follow, for their profile.
+// A user with how many posts, followers and people they follow, for their profile.
 export function findProfile(handle) {
   return prisma.user.findUnique({
     where: { handle },
-    include: { _count: { select: { followers: true, following: true } } },
+    include: { _count: { select: { followers: true, following: true, posts: true } } },
   });
 }
 
@@ -72,6 +72,7 @@ export function toPublicProfile(user) {
     avatarUrl: user.avatarUrl,
     role: user.role,
     joinedAt: user.createdAt,
+    postCount: user._count?.posts,
     followerCount: user._count?.followers,
     followingCount: user._count?.following,
   };
