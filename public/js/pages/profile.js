@@ -4,7 +4,7 @@ import { deletePost, followUser, getFollowers, getFollowing, getProfile, getUser
 import { getUrlParam } from '../forms.js';
 import { el, joinedDate, renderAvatar, renderEmptyState, renderPostCard } from '../render.js';
 import { openPeopleList } from '../people.js';
-import { goToLogin, loadSession } from '../session.js';
+import { canDelete, goToLogin, loadSession } from '../session.js';
 import { applyTheme } from '../themes.js';
 
 const header = document.querySelector('#profile-header');
