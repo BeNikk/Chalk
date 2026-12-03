@@ -6,6 +6,33 @@
   padding: 0 var(--space-5);
 }
 
+/* Keep the skip link out of sight until keyboard users focus it. */
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  transform: translateY(-160%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.nav-link[aria-current="page"],
+.logo[aria-current="page"] {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--tint-blue);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
 /* Header */
 
 .site-header {
