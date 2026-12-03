@@ -18,7 +18,7 @@ export function findUserByHandle(handle) {
 export function findProfile(handle) {
   return prisma.user.findUnique({
     where: { handle },
-    include: { _count: { select: { followers: true, following: true } } },
+    include: { _count: { select: { followers: true, following: true, posts: true } } },
   });
 }
 
@@ -74,6 +74,7 @@ export function toPublicProfile(user) {
     joinedAt: user.createdAt,
     followerCount: user._count?.followers,
     followingCount: user._count?.following,
+    postCount: user._count?.posts,
   };
 }
 

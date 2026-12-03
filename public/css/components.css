@@ -40,6 +40,24 @@
   color: var(--text);
 }
 
+.theme-toggle {
+  flex-shrink: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--bg);
+}
+
 /* The phone menu (client/js/menu.js). The button only shows on small screens. */
 .menu-button {
   display: none;
@@ -97,6 +115,26 @@
   background: none;
   font-family: inherit;
   cursor: pointer;
+}
+
+/* Dark mode toggle in the header */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.theme-toggle:hover {
+  border-color: var(--text);
 }
 
 /* Buttons */
@@ -192,6 +230,7 @@
 /* People wobble on hover, swaying from their feet */
 .illustration {
   transform-origin: bottom;
+  filter: var(--illustration-filter);
 }
 
 .illustration:hover {
@@ -287,7 +326,7 @@ a.contributor-card:hover .contributor-name {
   left: 50%;
   width: 76px;
   height: 24px;
-  background: rgb(255 255 255 / 0.6);
+  background: var(--tape);
   transform: translateX(-50%) rotate(-4deg);
 }
 
@@ -500,6 +539,11 @@ fieldset.field legend {
 .label-choice:has(input:checked) {
   border-color: var(--text);
   background: var(--label-color, var(--accent)); /* theme choices have no label color */
+  color: var(--accent-text);
+}
+
+.label-choice[data-label]:has(input:checked) {
+  color: var(--text);
 }
 
 .label-choice:has(input:focus-visible) {
@@ -643,6 +687,8 @@ fieldset.field legend {
 .icon--heart { --icon: url("../icons/heart.svg"); }
 .icon--comment { --icon: url("../icons/comment.svg"); }
 .icon--share { --icon: url("../icons/share.svg"); }
+.icon--sun { --icon: url("../icons/sun.svg"); }
+.icon--moon { --icon: url("../icons/moon.svg"); }
 
 /* The like button and its count look like one pill, but they're two buttons:
    the heart likes the post, the number shows who liked it. */
@@ -708,7 +754,7 @@ fieldset.field legend {
 }
 
 .dialog::backdrop {
-  background: rgb(0 0 0 / 0.3);
+  background: var(--backdrop);
 }
 
 .dialog-box {

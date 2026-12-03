@@ -28,6 +28,9 @@ test('a profile lists that user’s posts', async () => {
   await prisma.post.create({ data: { authorId: fox.id, label: 'POETRY', body: 'mine' } });
   await prisma.post.create({ data: { authorId: other.id, label: 'RANT', body: 'not mine' } });
 
+  const profile = await request(app).get('/api/users/inkyfox').expect(200);
+  assert.equal(profile.body.user.postCount, 1);
+
   const res = await request(app).get('/api/users/inkyfox/posts').expect(200);
   assert.deepEqual(res.body.posts.map((post) => post.body), ['mine']);
 });

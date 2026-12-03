@@ -42,6 +42,10 @@ function renderHeader(profile, user) {
 function renderFollowCounts(profile) {
   const row = el('div', 'follow-counts');
 
+  row.append(el('span', 'post-count',
+    `${profile.postCount} ${profile.postCount === 1 ? 'post' : 'posts'}`,
+  ));
+
   followerCountButton = el('button', 'follow-count');
   followerCountButton.type = 'button';
   showFollowerCount(profile.followerCount);
