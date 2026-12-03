@@ -191,3 +191,48 @@ test('liking the same post several times at once still counts once', async () =>
   assert.deepEqual(results.map((res) => res.status), [200, 200, 200]);
   assert.equal(await prisma.like.count({ where: { postId: post.id } }), 1);
 });
+
+test('post.html and /post serve Open Graph tags for a post, and fall back when missing', async () => {
+  const author = await createUser({ handle: 'poet' });
+  const titled = await prisma.post.create({
+    data: {
+      authorId: author.id,
+      label: 'FIXIT',
+      title: 'Broken <tap> & "sink" $&',
+      body: 'Line one with <script>alert(1)</script> & "quotes"\nSecond line should not appear',
+    },
+  });
+
+  for (const route of [`/post.html?id=${titled.id}`, `/post?id=${titled.id}`]) {
+    const res = await request(app).get(route).expect(200);
+    assert.match(res.headers['content-type'], /text\/html/);
+    assert.match(
+      res.text,
+      /<meta property="og:title" content="Broken &lt;tap&gt; &amp; &quot;sink&quot; \$&amp; · #fixit · Chalk" \/>/,
+    );
+    assert.match(
+      res.text,
+      /<meta property="og:description" content="Line one with &lt;script&gt;alert\(1\)&lt;\/script&gt; &amp; &quot;quotes&quot;" \/>/,
+    );
+    assert.match(
+      res.text,
+      /<meta property="og:image" content="http:\/\/localhost:3000\/apple-touch-icon\.png" \/>/,
+    );
+    assert.equal(res.text.includes('Second line should not appear'), false);
+    assert.equal(res.text.includes('<script>alert(1)</script>'), false);
+  }
+
+  const untitled = await createPost(author, { label: 'POETRY', body: 'First verse\nSecond verse' });
+  const untitledRes = await request(app).get(`/post.html?id=${untitled.id}`).expect(200);
+  assert.match(untitledRes.text, /<meta property="og:title" content="#poetry by @poet · Chalk" \/>/);
+  assert.match(untitledRes.text, /<meta property="og:description" content="First verse" \/>/);
+
+  await prisma.post.delete({ where: { id: titled.id } });
+  const deletedRes = await request(app).get(`/post.html?id=${titled.id}`).expect(200);
+  assert.match(deletedRes.text, /<meta property="og:title" content="Post · Chalk" \/>/);
+  assert.match(
+    deletedRes.text,
+    /<meta property="og:description" content="Read a post on Chalk, our campus writing wall\." \/>/,
+  );
+  assert.match(deletedRes.text, /<meta property="og:image" content="\/apple-touch-icon\.png" \/>/);
+});
