@@ -11,6 +11,7 @@ import {
   postExists,
 } from '../models/posts.js';
 import { countLikes, likePost, listLikers, unlikePost } from '../models/likes.js';
+import { createNotification, deleteNotification } from '../models/notifications.js';
 import { canModerate } from '../models/users.js';
 
 const POST_NOT_FOUND = { error: 'That post does not exist (or was deleted).' };
@@ -80,6 +81,10 @@ export async function like(req, res) {
     return res.status(404).json(POST_NOT_FOUND);
   }
   await likePost(req.user.id, id);
+  const author = await findPostAuthorId(id);
+  if (author) {
+    await createNotification({ userId: author.authorId, actorId: req.user.id, type: 'LIKE', postId: id });
+  }
   res.json({ likeCount: await countLikes(id), likedByMe: true });
 }
 
@@ -89,6 +94,10 @@ export async function unlike(req, res) {
     return res.status(404).json(POST_NOT_FOUND);
   }
   await unlikePost(req.user.id, id);
+  const author = await findPostAuthorId(id);
+  if (author) {
+    await deleteNotification({ userId: author.authorId, actorId: req.user.id, type: 'LIKE', postId: id });
+  }
   res.json({ likeCount: await countLikes(id), likedByMe: false });
 }
 

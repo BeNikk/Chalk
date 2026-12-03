@@ -1,8 +1,9 @@
 // Reading, writing and deleting comments on a post.
 
 import { readId } from '../middleware/validate.js';
-import { postExists } from '../models/posts.js';
+import { findPostAuthorId, postExists } from '../models/posts.js';
 import { createComment, deleteComment, findCommentAuthorId, listComments } from '../models/comments.js';
+import { createNotification } from '../models/notifications.js';
 import { canModerate } from '../models/users.js';
 
 const POST_NOT_FOUND = { error: 'That post does not exist (or was deleted).' };
@@ -28,6 +29,10 @@ export async function writeComment(req, res) {
     return res.status(404).json(POST_NOT_FOUND);
   }
   const comment = await createComment({ postId, authorId: req.user.id, body: req.body.body });
+  const author = await findPostAuthorId(postId);
+  if (author) {
+    await createNotification({ userId: author.authorId, actorId: req.user.id, type: 'COMMENT', postId });
+  }
   res.status(201).json({ comment });
 }
 

@@ -106,6 +106,17 @@ export function getLikers(id) {
   return request('GET', `/posts/${id}/likes`);
 }
 
+export function getMyNotifications(before) {
+  const query = new URLSearchParams();
+  if (before) query.set('before', before);
+  const qs = query.toString();
+  return request('GET', qs ? `/me/notifications?${qs}` : '/me/notifications');
+}
+
+export function markNotificationsRead() {
+  return request('PUT', '/me/notifications/read');
+}
+
 // ---------- Comments ----------
 
 export function getComments(postId) {
