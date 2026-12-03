@@ -1,10 +1,11 @@
 // login.html: log in, then go to the page you came from (or the feed).
 
 import { logIn, resendVerification } from '../api.js';
-import { getUrlParam, onSubmit, showMessage } from '../forms.js';
+import { getUrlParam, onSubmit, setUpPasswordToggles, showMessage } from '../forms.js';
 import { loadSession } from '../session.js';
 
 const form = document.querySelector('#login-form');
+setUpPasswordToggles();
 
 // Only follow our own pages, like "write.html" or "post.html?id=7", so a crafted link
 // can't send you to another site.
