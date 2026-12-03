@@ -22,7 +22,9 @@ Because the website and the API are on the same address, the login cookie just w
 3. Replace `[YOUR-PASSWORD]` in both with the database password.
 4. Add `?sslmode=no-verify` to the end of both strings (or `&sslmode=no-verify` if there's already a `?`). The connection is still encrypted; this just skips a certificate check that otherwise fails with Supabase's own certificates ("self-signed certificate" errors).
 
-The tables are created automatically on every **production** deploy (`scripts/vercel-build.js` runs `prisma migrate deploy`). Preview deploys never touch the database's tables.
+The tables are created automatically on every **production** deploy (`scripts/vercel-build.js` runs `prisma migrate deploy`). Preview deploys never touch the database's tables. This includes the `RateLimit` table, which stores the request count and window expiry for each limiter and address. Expired rows are removed opportunistically when a limiter is used.
+
+Rate limits are shared across all Vercel Function instances because they use this Postgres table rather than process memory. The increment is a single conditional `INSERT ... ON CONFLICT DO UPDATE`: if two requests arrive at once for the same address, Postgres serializes updates to that key, so both requests are counted and the second sees the incremented count. A request is rejected once the stored count is over that limiter's limit. Database availability is therefore required for rate-limited requests.
 
 ## 2. Email: Resend with biznudge.in
 

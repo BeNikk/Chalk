@@ -122,3 +122,12 @@ model Session {
   data      String
   expiresAt DateTime
 }
+
+// One row per rate-limit key and window. Counts are shared by every server instance.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
