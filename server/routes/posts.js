@@ -15,12 +15,14 @@ import {
   removePost,
   unlike,
   writePost,
+  editPost,
 } from '../controllers/posts.js';
 import { getComments, writeComment } from '../controllers/comments.js';
 
 const router = Router();
 
 router.get('/', loadUserIfSignedIn, getFeed);
+router.patch('/:id', requireSignIn, writeLimiter, validate(createPostSchema), editPost);
 router.post('/', requireSignIn, writeLimiter, validate(createPostSchema), writePost);
 router.get('/:id', loadUserIfSignedIn, getPost);
 router.delete('/:id', requireSignIn, removePost);
