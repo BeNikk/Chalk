@@ -1,6 +1,6 @@
 // profile.html?handle=inkyfox: someone's photo, bio and posts, dressed in their chosen theme.
 
-import { followUser, getFollowers, getFollowing, getProfile, getUserPosts, unfollowUser } from '../api.js';
+import { deletePost, followUser, getFollowers, getFollowing, getProfile, getUserPosts, unfollowUser } from '../api.js';
 import { getUrlParam } from '../forms.js';
 import { el, joinedDate, renderAvatar, renderEmptyState, renderPostCard } from '../render.js';
 import { openPeopleList } from '../people.js';
