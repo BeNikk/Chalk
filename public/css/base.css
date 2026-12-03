@@ -16,6 +16,7 @@
 
   /* Only for error messages: a dark red that's readable on white */
   --danger: #b42318;
+  --success: #1e7b34;
 
   /* A liked heart */
   --heart: #e5484d;
