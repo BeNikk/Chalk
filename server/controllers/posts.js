@@ -11,6 +11,7 @@ import {
   postExists,
 } from '../models/posts.js';
 import { countLikes, likePost, listLikers, unlikePost } from '../models/likes.js';
+import { bookmarkPost, unbookmarkPost } from '../models/bookmarks.js';
 import { canModerate } from '../models/users.js';
 
 const POST_NOT_FOUND = { error: 'That post does not exist (or was deleted).' };
@@ -99,4 +100,33 @@ export async function getLikers(req, res) {
     return res.status(404).json(POST_NOT_FOUND);
   }
   res.json({ people: await listLikers(id) });
+}
+
+export async function bookmark(req, res) {
+  const id = await existingPostId(req);
+  if (!id) {
+    return res.status(404).json(POST_NOT_FOUND);
+  }
+  await bookmarkPost(req.user.id, id);
+  res.json({ bookmarkedByMe: true });
+}
+
+export async function unbookmark(req, res) {
+  const id = await existingPostId(req);
+  if (!id) {
+    return res.status(404).json(POST_NOT_FOUND);
+  }
+  await unbookmarkPost(req.user.id, id);
+  res.json({ bookmarkedByMe: false });
+}
+
+// GET /api/me/bookmarks?before=42
+export async function getMyBookmarks(req, res) {
+  const before = readId(req.query.before) ?? undefined;
+  const posts = await listPosts({
+    before,
+    viewerId: req.user.id,
+    bookmarkedBy: req.user.id,
+  });
+  res.json({ posts });
 }

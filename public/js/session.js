@@ -30,6 +30,7 @@ function showLoggedInNav(nav, user) {
   // Links start with / so they work from any address, even the 404 page at /some/missing/page.
   nav.replaceChildren(
     link('/feed.html', 'Feed', 'nav-link nav-link--extra'),
+    link('/saved.html', 'Saved', 'nav-link nav-link--extra'),
     link('/rules.html', 'Rules', 'nav-link nav-link--extra'),
     link(`/profile.html?handle=${user.handle}`, `@${user.handle}`, 'nav-link nav-link--extra'),
     logOutButton('nav-link nav-button nav-link--extra'),
@@ -42,6 +43,7 @@ function phoneMenuItems(user) {
   const items = [menuLink('/feed.html', 'Feed'), menuLink('/rules.html', 'Rules')];
   if (user) {
     items.push(
+      menuLink('/saved.html', 'Saved'),
       menuLink(`/profile.html?handle=${user.handle}`, `My profile (@${user.handle})`),
       menuLink('/settings.html', 'Settings'),
       logOutButton('phone-menu-link'),

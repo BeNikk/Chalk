@@ -191,3 +191,35 @@ test('liking the same post several times at once still counts once', async () =>
   assert.deepEqual(results.map((res) => res.status), [200, 200, 200]);
   assert.equal(await prisma.like.count({ where: { postId: post.id } }), 1);
 });
+
+test('bookmarking and unbookmarking a post, and listing /api/me/bookmarks', async () => {
+  const author = await createUser({ handle: 'author' });
+  const post = await createPost(author);
+  const fan = await logIn(await createUser({ handle: 'fan' }));
+  const other = await logIn(await createUser({ handle: 'other' }));
+
+  await request(app).put(`/api/posts/${post.id}/bookmark`).expect(401);
+  await request(app).get('/api/me/bookmarks').expect(401);
+  await fan.put('/api/posts/999999/bookmark').expect(404);
+
+  const saved = await fan.put(`/api/posts/${post.id}/bookmark`).expect(200);
+  assert.equal(saved.body.bookmarkedByMe, true);
+
+  // Idempotent
+  await fan.put(`/api/posts/${post.id}/bookmark`).expect(200);
+
+  const myBookmarks = await fan.get('/api/me/bookmarks').expect(200);
+  assert.equal(myBookmarks.body.posts.length, 1);
+  assert.equal(myBookmarks.body.posts[0].id, post.id);
+  assert.equal(myBookmarks.body.posts[0].bookmarkedByMe, true);
+
+  // Only the person who saved them can see their list
+  const otherBookmarks = await other.get('/api/me/bookmarks').expect(200);
+  assert.equal(otherBookmarks.body.posts.length, 0);
+
+  const unsaved = await fan.delete(`/api/posts/${post.id}/bookmark`).expect(200);
+  assert.equal(unsaved.body.bookmarkedByMe, false);
+
+  const afterRemove = await fan.get('/api/me/bookmarks').expect(200);
+  assert.equal(afterRemove.body.posts.length, 0);
+});

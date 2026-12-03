@@ -78,6 +78,9 @@ The website is just one **client** of Chalk's API. Anything that can send HTTP r
 | PUT | `/api/posts/:id/like` | logged in | likes a post |
 | DELETE | `/api/posts/:id/like` | logged in | unlikes it |
 | GET | `/api/posts/:id/likes` | anyone | who liked it: `{ "people": [ { "handle", "avatarUrl" } ] }`, newest first, up to 100 |
+| PUT | `/api/posts/:id/bookmark` | logged in | saves a post to your bookmarks |
+| DELETE | `/api/posts/:id/bookmark` | logged in | removes a post from your bookmarks |
+| GET | `/api/me/bookmarks` | logged in | your saved posts, paged with `?before=<id>` like the feed |
 
 - The feed answers `{ "posts": [ … ] }`; a single post answers `{ "post": { … } }`.
 - To load older posts, pass `before` = the `id` of the last post you already have. An empty list means there are no more.

@@ -4,6 +4,7 @@
 
 import { setUpLikeButtons } from './likes.js';
 import { setUpShareButton } from './share.js';
+import { setUpBookmarkButton } from './bookmarks.js';
 
 // A small helper: el('p', 'post-body', 'Hello') makes <p class="post-body">Hello</p>.
 export function el(tag, className, text) {
@@ -100,7 +101,12 @@ function renderActions(post, user) {
   const shareButton = renderActionButton('button', 'share');
   setUpShareButton(shareButton, post);
 
-  actions.append(likes, comments, shareButton);
+  const bookmarkButton = el('button', 'bookmark-button');
+  bookmarkButton.type = 'button';
+  bookmarkButton.append(renderIcon('bookmark'));
+  setUpBookmarkButton(bookmarkButton, post, user);
+
+  actions.append(likes, comments, shareButton, bookmarkButton);
   return actions;
 }
 
