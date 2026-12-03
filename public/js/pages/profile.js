@@ -121,8 +121,16 @@ async function loadPosts(user) {
   try {
     const { posts } = await getUserPosts(handle, oldestPostId);
     for (const post of posts) {
-      list.append(renderPostCard(post, user));
-    }
+  const card = renderPostCard(post, user);
+
+  if (canDelete(post.author.handle, user)) {
+    card.querySelector('.post-actions').append(
+      renderDeleteButton(post, card),
+    );
+  }
+
+  list.append(card);
+}
     if (posts.length > 0) {
       oldestPostId = posts.at(-1).id;
     } else if (oldestPostId === null) {
