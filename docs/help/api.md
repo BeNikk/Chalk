@@ -52,7 +52,7 @@ The website is just one **client** of Chalk's API. Anything that can send HTTP r
 
 | Method | Address | Who | Does |
 |---|---|---|---|
-| GET | `/api/users/:handle` | anyone | `{ "user": { handle, bio, theme, avatarUrl, role, joinedAt, followerCount, followingCount, followedByMe } }` (never the email) |
+| GET | `/api/users/:handle` | anyone | `{ "user": { handle, bio, theme, avatarUrl, role, joinedAt, postCount, followerCount, followingCount, followedByMe } }` (never the email) |
 | GET | `/api/users/:handle/posts?before=42` | anyone | that user's posts, like the feed |
 | PUT | `/api/users/:handle/follow` | logged in | follows them (not yourself) → `{ "followerCount": 4, "followedByMe": true }` |
 | DELETE | `/api/users/:handle/follow` | logged in | unfollows them |
