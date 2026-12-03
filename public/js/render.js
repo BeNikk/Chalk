@@ -48,9 +48,30 @@ function renderAuthor(author) {
   return link;
 }
 
+let timeUpdaterId = null;
+
+// One timer for the whole page keeps every rendered <time> fresh as minutes pass.
+function updateTimes() {
+  for (const time of document.querySelectorAll('time[datetime]')) {
+    if (!time.dateTime) continue;
+    const text = timeAgo(time.dateTime);
+    if (time.textContent !== text) time.textContent = text;
+  }
+}
+
+function startTimeUpdater() {
+  if (timeUpdaterId !== null) return;
+  timeUpdaterId = setInterval(updateTimes, 60 * 1000);
+  // Browsers pause or slow timers in background tabs, so refresh right away when returning.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateTimes();
+  });
+}
+
 function renderTime(dateString) {
   const time = el('time', 'post-time', timeAgo(dateString));
   time.dateTime = dateString;
+  startTimeUpdater();
   return time;
 }
 
