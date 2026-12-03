@@ -8,6 +8,9 @@ import express from 'express';
 import config from './config.js';
 import { sessionMiddleware } from './session.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { readId } from './middleware/validate.js';
+import { findPost } from './models/posts.js';
+import { renderPostPage } from './services/postPage.js';
 import authRoutes from './routes/auth.js';
 import meRoutes from './routes/me.js';
 import postRoutes from './routes/posts.js';
@@ -25,6 +28,23 @@ if (config.isProduction) {
 }
 
 app.use(express.json());
+
+// Read once at start-up with `new URL(…, import.meta.url)` so Vercel bundles post.html with the server.
+// Registered before express.static so local requests to /post.html?id=… get Open Graph tags too,
+// and also serves /post for Vercel's rewrite (vercel.json).
+const postPage = readFileSync(new URL('../public/post.html', import.meta.url), 'utf8');
+app.get(['/post.html', '/post'], async (req, res) => {
+  const id = readId(req.query.id);
+  let post = null;
+  if (id) {
+    try {
+      post = await findPost(id);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  res.type('html').send(renderPostPage(postPage, post, config.appUrl));
+});
 
 // Serves the website from public/, so locally the site and the API share one address.
 const websiteFolder = path.join(import.meta.dirname, '..', 'public');
