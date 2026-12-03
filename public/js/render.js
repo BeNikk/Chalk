@@ -5,6 +5,17 @@
 import { setUpLikeButtons } from './likes.js';
 import { setUpShareButton } from './share.js';
 
+const AVATAR_TINTS = ['red', 'purple', 'green', 'blue', 'yellow'];
+
+// Stable across page loads and independent of the handle's letter casing.
+function avatarTint(handle) {
+  let hash = 2166136261;
+  for (const character of handle.toLowerCase()) {
+    hash = Math.imul(hash ^ character.codePointAt(0), 16777619);
+  }
+  return AVATAR_TINTS[(hash >>> 0) % AVATAR_TINTS.length];
+}
+
 // A small helper: el('p', 'post-body', 'Hello') makes <p class="post-body">Hello</p>.
 export function el(tag, className, text) {
   const element = document.createElement(tag);
@@ -31,7 +42,9 @@ export function renderAvatar(person, size = 'small') {
     img.alt = '';
     return img;
   }
-  return el('span', `avatar avatar--${size} avatar--letter`, person.handle[0].toUpperCase());
+  const avatar = el('span', `avatar avatar--${size} avatar--letter`, person.handle[0].toUpperCase());
+  avatar.dataset.tint = avatarTint(person.handle);
+  return avatar;
 }
 
 export function renderLabelChip(label) {
