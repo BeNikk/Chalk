@@ -81,4 +81,10 @@ export const contributors = [
     url: 'https://github.com/AI-with-Dev',
     peep: 'writer',
   }
+  {
+    name: 'Harsh',
+    url: 'https://github.com/itsHarshDabas',
+    peep: 'writer',
+  },
 ];
+
