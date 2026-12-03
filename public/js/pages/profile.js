@@ -1,10 +1,10 @@
 // profile.html?handle=inkyfox: someone's photo, bio and posts, dressed in their chosen theme.
 
-import { followUser, getFollowers, getFollowing, getProfile, getUserPosts, unfollowUser } from '../api.js';
+import { deletePost, followUser, getFollowers, getFollowing, getProfile, getUserPosts, unfollowUser } from '../api.js';
 import { getUrlParam } from '../forms.js';
 import { el, joinedDate, renderAvatar, renderEmptyState, renderPostCard } from '../render.js';
 import { openPeopleList } from '../people.js';
-import { goToLogin, loadSession } from '../session.js';
+import { canDelete, goToLogin, loadSession } from '../session.js';
 import { applyTheme } from '../themes.js';
 
 const header = document.querySelector('#profile-header');
@@ -95,13 +95,42 @@ function renderFollowButton(profile, user) {
   return button;
 }
 
+function renderDeleteButton(post, card) {
+  const button = el('button', 'action-button action-button--danger', 'Delete');
+  button.type = 'button';
+
+  button.addEventListener('click', async () => {
+    if (!confirm("Delete this post? This can't be undone.")) return;
+
+    button.disabled = true;
+
+    try {
+      await deletePost(post.id);
+      card.remove();
+    } catch (error) {
+      alert(error.message);
+      button.disabled = false;
+    }
+  });
+
+  return button;
+}
+
 async function loadPosts(user) {
   loadMoreButton.disabled = true;
   try {
     const { posts } = await getUserPosts(handle, oldestPostId);
     for (const post of posts) {
-      list.append(renderPostCard(post, user));
-    }
+  const card = renderPostCard(post, user);
+
+  if (canDelete(post.author.handle, user)) {
+    card.querySelector('.post-actions').append(
+      renderDeleteButton(post, card),
+    );
+  }
+
+  list.append(card);
+}
     if (posts.length > 0) {
       oldestPostId = posts.at(-1).id;
     } else if (oldestPostId === null) {
