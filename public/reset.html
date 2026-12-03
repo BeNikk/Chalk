@@ -43,7 +43,10 @@
             <p class="form-message" role="alert"></p>
             <div class="field">
               <label for="password">New password</label>
-              <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" />
+              <div class="password-field">
+                <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" />
+                <button class="password-toggle" type="button" aria-label="Show password">Show</button>
+              </div>
               <p class="field-hint">At least 8 characters.</p>
               <p class="field-error" data-error-for="password"></p>
             </div>

@@ -49,3 +49,17 @@ export function onSubmit(form, handleValues) {
 export function getUrlParam(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
+
+// Adds a Show/Hide button next to password fields wrapped in .password-field.
+export function setUpPasswordToggles(root = document) {
+  for (const toggle of root.querySelectorAll('.password-toggle')) {
+    const input = toggle.closest('.password-field')?.querySelector('input');
+    if (!input) continue;
+    toggle.addEventListener('click', () => {
+      const hidden = input.type === 'password';
+      input.type = hidden ? 'text' : 'password';
+      toggle.textContent = hidden ? 'Hide' : 'Show';
+      toggle.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
+    });
+  }
+}
