@@ -372,6 +372,34 @@ a.contributor-card:hover .contributor-name {
   border-color: var(--text);
 }
 
+.password-field {
+  display: flex;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+
+.password-field input {
+  flex: 1;
+  min-width: 0;
+}
+
+.password-toggle {
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.password-toggle:hover {
+  border-color: var(--text);
+}
+
 .field-hint,
 .field-error {
   font-size: var(--text-sm);
@@ -383,6 +411,10 @@ a.contributor-card:hover .contributor-name {
 
 .field-hint {
   color: var(--text-muted);
+}
+
+.field-hint.is-near-limit {
+  color: var(--danger);
 }
 
 .field-error,

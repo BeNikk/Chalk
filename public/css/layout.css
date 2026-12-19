@@ -211,6 +211,10 @@
   gap: var(--space-5);
 }
 
+.site-footer a:hover {
+  color: var(--text);
+}
+
 /* Phones */
 
 @media (max-width: 720px) {

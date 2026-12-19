@@ -68,7 +68,15 @@ function renderThemeChoices(currentTheme) {
 
 function setUpProfile(user) {
   const bio = profileForm.querySelector('#bio');
+  const bioCount = profileForm.querySelector('#bio-count');
   bio.value = user.bio;
+
+  function updateBioCount() {
+    bioCount.textContent = `${bio.value.length} / 160`;
+  }
+
+  bio.addEventListener('input', updateBioCount);
+  updateBioCount();
   renderThemeChoices(user.theme);
 
   onSubmit(profileForm, async (values) => {

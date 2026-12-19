@@ -23,6 +23,17 @@ export function timeAgo(dateString) {
   return new Date(dateString).toLocaleDateString();
 }
 
+function fullDate(dateString) {
+  return new Date(dateString).toLocaleString(undefined, {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 // The person's photo, or the first letter of their handle in a coloured circle.
 export function renderAvatar(person, size = 'small') {
   if (person.avatarUrl) {
@@ -51,6 +62,7 @@ function renderAuthor(author) {
 function renderTime(dateString) {
   const time = el('time', 'post-time', timeAgo(dateString));
   time.dateTime = dateString;
+  time.title = fullDate(dateString);
   return time;
 }
 
@@ -69,7 +81,8 @@ function renderIcon(name) {
 
 export function showCommentCount(link, count) {
   link.querySelector('.action-text').textContent = count;
-  link.setAttribute('aria-label', `${count} comments`);
+  const label = count === 1 ? '1 comment' : `${count} comments`;
+  link.setAttribute('aria-label', label);
 }
 
 // An icon and a bit of text, like [💬 3]. Buttons get type="button" so they never submit a form.
@@ -171,6 +184,13 @@ export function renderComment(comment) {
   item.append(meta, el('p', 'comment-body', comment.body));
   return item;
 }
+
+// Keep displayed post times fresh while the page is open.
+setInterval(() => {
+  for (const time of document.querySelectorAll('time.post-time[datetime]')) {
+    time.textContent = timeAgo(time.dateTime);
+  }
+}, 60_000);
 
 // Shown when a list has nothing in it yet.
 export function renderEmptyState(message, illustration = 'reader') {

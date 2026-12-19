@@ -8,7 +8,8 @@ function showLikes(heart, count, likedByMe, likeCount) {
   heart.setAttribute('aria-pressed', String(likedByMe)); // the CSS fills the heart when pressed
   count.textContent = likeCount;
   count.disabled = likeCount === 0; // nobody to show yet
-  count.setAttribute('aria-label', `See who liked this (${likeCount} likes)`);
+  const label = likeCount === 1 ? '1 like' : `${likeCount} likes`;
+  count.setAttribute('aria-label', `See who liked this (${label})`);
 }
 
 export function setUpLikeButtons(heart, count, post, user) {

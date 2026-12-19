@@ -63,9 +63,25 @@ export async function setUpComments(postId, user, onCountChange) {
   // The comment box appears only after the list has loaded, so a new comment can't show up twice.
   if (user) {
     form.hidden = false;
+    const bodyInput = form.querySelector('#comment-body');
+    const counter = form.querySelector('#comment-count');
+
+    function updateCount() {
+      counter.textContent = `${bodyInput.value.length} / 1000`;
+    }
+
+    bodyInput.addEventListener('input', updateCount);
+    bodyInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
     onSubmit(form, async ({ body }) => {
       const { comment } = await addComment(postId, body);
       form.reset();
+      updateCount();
       addToList(comment, user, onCountChange);
       onCountChange(commentCount);
     });
