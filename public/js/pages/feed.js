@@ -86,6 +86,9 @@ for (const button of filterButtons) {
 // The sticky notes in the sidebar are links, so they work without JavaScript too; this just skips the reload.
 for (const note of labelNotes) {
   note.addEventListener('click', (event) => {
+    // Let the browser handle shortcuts like Ctrl-click to open a new tab.
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
     event.preventDefault();
     chooseLabel(note.dataset.label);
     window.scrollTo({ top: 0, behavior: 'smooth' });
